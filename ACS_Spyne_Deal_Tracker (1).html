@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACS Automotive × Spyne — Deal Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F4F3EF; color: #1A1A2E; min-height: 100vh; padding: 32px 24px; }
+  .page { max-width: 1200px; margin: 0 auto; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px solid #1A1A2E; }
+  .brand { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+  .title { font-size: 22px; font-weight: 700; color: #1A1A2E; }
+  .title span { color: #C8A96E; }
+  .header-right { text-align: right; }
+  .live-badge { display: inline-flex; align-items: center; gap: 6px; background: #1A1A2E; color: #fff; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .updated { font-size: 11px; color: #999; }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .kpi { background: #fff; border: 1px solid #E5E3DC; border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #999; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #1A1A2E; }
+  .kpi-value.gold { color: #C8A96E; }
+  .kpi-value.green { color: #1A7A50; }
+
+  .add-section { background: #fff; border: 1px solid #E5E3DC; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; }
+  .add-section h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #1A1A2E; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .add-section h3::before { content: '+'; width: 20px; height: 20px; background: #C8A96E; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+
+  .form-row { display: grid; gap: 10px; margin-bottom: 12px; }
+  .form-row-1 { grid-template-columns: repeat(4, 1fr); }
+  .form-row-2 { grid-template-columns: repeat(5, 1fr); align-items: end; }
+
+  .field label { display: block; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; border: 1px solid #DDD; border-radius: 7px; padding: 8px 10px; font-size: 13px; color: #1A1A2E; background: #FAFAF8; outline: none; transition: border-color 0.2s; font-family: inherit; }
+  .field input:focus, .field select:focus { border-color: #C8A96E; background: #fff; }
+
+  .acv-box { background: #F0FAF5; border: 1.5px solid #B8E0CC; border-radius: 7px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; min-height: 38px; }
+  .acv-box .acv-label-sm { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 2px; }
+  .acv-box .acv-number { font-size: 15px; font-weight: 700; color: #1A7A50; }
+
+  .btn-add { background: #1A1A2E; color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; letter-spacing: 0.03em; margin-top: 4px; }
+  .btn-add:hover { background: #C8A96E; }
+
+  .table-section { background: #fff; border: 1px solid #E5E3DC; border-radius: 12px; overflow: hidden; overflow-x: auto; }
+  .table-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #F0EEE8; }
+  .table-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #1A1A2E; }
+  .search-box { border: 1px solid #DDD; border-radius: 7px; padding: 6px 12px; font-size: 12px; color: #1A1A2E; background: #FAFAF8; outline: none; width: 200px; font-family: inherit; }
+  .search-box:focus { border-color: #C8A96E; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+  thead { background: #F4F3EF; }
+  th { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #888; padding: 10px 14px; text-align: left; border-bottom: 1px solid #E5E3DC; white-space: nowrap; }
+  td { padding: 11px 14px; font-size: 12.5px; color: #1A1A2E; border-bottom: 1px solid #F0EEE8; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAF8; }
+
+  .dealer-name { font-weight: 600; }
+  .rooftops-badge { display: inline-block; background: #1A1A2E; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; min-width: 28px; text-align: center; }
+  .product-tag { display: inline-block; background: #EEF0FF; color: #4444AA; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+  .icp-tag { display: inline-block; background: #FFF4E5; color: #A06000; font-size: 11px; padding: 2px 8px; border-radius: 6px; }
+  .cost-val { font-weight: 500; color: #555; }
+  .acv-val { font-weight: 700; color: #1A7A50; background: #F0FAF5; padding: 3px 8px; border-radius: 6px; border: 1px solid #C8E8D8; white-space: nowrap; }
+  .btn-delete { background: none; border: 1px solid #EEE; border-radius: 6px; color: #CCC; cursor: pointer; padding: 3px 8px; font-size: 12px; transition: all 0.15s; }
+  .btn-delete:hover { border-color: #E55; color: #E55; background: #FFF0F0; }
+  .empty-state { text-align: center; padding: 40px; color: #BBB; font-size: 13px; }
+  .footer { text-align: center; margin-top: 20px; font-size: 11px; color: #BBB; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="brand">ACS Automotive Group × Spyne</div>
+      <div class="title">Deal <span>Tracker</span></div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><span class="dot"></span> LIVE</div>
+      <div class="updated" id="lastUpdated">Updated just now</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total Leads</div><div class="kpi-value" id="kpiLeads">0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Rooftops</div><div class="kpi-value" id="kpiRooftops">0</div></div>
+    <div class="kpi"><div class="kpi-label">Demos Scheduled</div><div class="kpi-value" id="kpiDemos">0</div></div>
+    <div class="kpi"><div class="kpi-label">Total Monthly</div><div class="kpi-value green" id="kpiMonthly">$0</div></div>
+    <div class="kpi"><div class="kpi-label">Total ACV (Annual)</div><div class="kpi-value gold" id="kpiACV">$0</div></div>
+  </div>
+
+  <div class="add-section">
+    <h3>Add New Lead</h3>
+    <div class="form-row form-row-1">
+      <div class="field">
+        <label>Dealer Group Name</label>
+        <input type="text" id="fName" placeholder="e.g. Zeigler Auto Group" />
+      </div>
+      <div class="field">
+        <label>No. of Rooftops</label>
+        <input type="number" id="fRooftops" placeholder="e.g. 41" min="1" oninput="calcACV()" />
+      </div>
+      <div class="field">
+        <label>State / Region</label>
+        <input type="text" id="fRegion" placeholder="e.g. Illinois, Midwest" />
+      </div>
+      <div class="field">
+        <label>Demo Date</label>
+        <input type="date" id="fDemoDate" />
+      </div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="field">
+        <label>ICP</label>
+        <select id="fICP">
+          <option value="">Select ICP...</option>
+          <option>Top 150 Group</option>
+          <option>Mid-Size Group (10–50 stores)</option>
+          <option>Single Rooftop — High Volume</option>
+          <option>Luxury Group</option>
+          <option>Used Car Group</option>
+          <option>Independent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Product Pitched</label>
+        <select id="fProduct">
+          <option value="">Select product...</option>
+          <option>Merchandising / Imaging</option>
+          <option>AI Voice Agents</option>
+          <option>Glo3D / 3D Spin</option>
+          <option>CarCutter</option>
+          <option>Full Suite</option>
+          <option>Merchandising + Voice</option>
+          <option>Custom</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Per Store Cost ($/mo)</label>
+        <input type="number" id="fCostPerStore" placeholder="e.g. 199" min="0" oninput="calcACV()" />
+      </div>
+      <div class="field">
+        <label>Total Monthly (Auto)</label>
+        <input type="text" id="fCost" placeholder="Auto-fills on entry" readonly style="background:#F5F5F0;color:#888;" />
+      </div>
+      <div class="field">
+        <label>ACV — Annual (Auto)</label>
+        <div class="acv-box">
+          <div class="acv-label-sm">Rooftops × Per Store × 12</div>
+          <div class="acv-number" id="acvPreview">—</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-add" onclick="addLead()">Add Lead →</button>
+  </div>
+
+  <div class="table-section">
+    <div class="table-header">
+      <div class="table-title">All Leads</div>
+      <input type="text" class="search-box" placeholder="Search by name, region..." oninput="filterTable(this.value)" />
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Dealer Group</th>
+          <th>Rooftops</th>
+          <th>State / Region</th>
+          <th>Demo Date</th>
+          <th>ICP</th>
+          <th>Product Pitched</th>
+          <th>Per Store / Mo</th>
+          <th>Total / Mo</th>
+          <th>ACV (Annual)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="11" class="empty-state">No leads yet. Add your first lead above.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">ACS Automotive × Spyne &nbsp;·&nbsp; Internal Use Only</div>
+</div>
+
+<script>
+  let leads = JSON.parse(localStorage.getItem('acs_spyne_leads_v2') || '[]');
+  let filterText = '';
+
+  function save() { localStorage.setItem('acs_spyne_leads_v2', JSON.stringify(leads)); }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    const p = d.split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d;
+  }
+
+  function fmtMoney(n) {
+    if (!n || isNaN(n) || n === 0) return '—';
+    return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function calcACV() {
+    const r = parseInt(document.getElementById('fRooftops').value) || 0;
+    const c = parseFloat(document.getElementById('fCostPerStore').value) || 0;
+    const monthly = r * c;
+    const acv = monthly * 12;
+    document.getElementById('fCost').value = monthly > 0 ? '$' + monthly.toLocaleString('en-US', { maximumFractionDigits: 0 }) + '/mo' : '';
+    document.getElementById('acvPreview').textContent = acv > 0 ? fmtMoney(acv) : '—';
+  }
+
+  function updateKPIs() {
+    const total = leads.length;
+    const rooftops = leads.reduce((s, l) => s + (parseInt(l.rooftops) || 0), 0);
+    const demos = leads.filter(l => l.demoDate).length;
+    const totalMonthly = leads.reduce((s, l) => s + ((parseInt(l.rooftops) || 0) * (parseFloat(l.costPerStore) || 0)), 0);
+    const totalACV = totalMonthly * 12;
+    document.getElementById('kpiLeads').textContent = total;
+    document.getElementById('kpiRooftops').textContent = rooftops;
+    document.getElementById('kpiDemos').textContent = demos;
+    document.getElementById('kpiMonthly').textContent = fmtMoney(totalMonthly);
+    document.getElementById('kpiACV').textContent = fmtMoney(totalACV);
+    document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const filtered = leads.filter(l =>
+      !filterText ||
+      (l.name || '').toLowerCase().includes(filterText) ||
+      (l.region || '').toLowerCase().includes(filterText) ||
+      (l.product || '').toLowerCase().includes(filterText)
+    );
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" class="empty-state">' + (leads.length === 0 ? 'No leads yet. Add your first lead above.' : 'No results match your search.') + '</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(function(l, i) {
+      const r = parseInt(l.rooftops) || 0;
+      const c = parseFloat(l.costPerStore) || 0;
+      const monthly = r * c;
+      const acv = monthly * 12;
+      return '<tr>' +
+        '<td style="color:#BBB;font-size:11px;">' + (i + 1) + '</td>' +
+        '<td class="dealer-name">' + (l.name || '—') + '</td>' +
+        '<td><span class="rooftops-badge">' + (l.rooftops || '—') + '</span></td>' +
+        '<td>' + (l.region || '—') + '</td>' +
+        '<td>' + formatDate(l.demoDate) + '</td>' +
+        '<td><span class="icp-tag">' + (l.icp || '—') + '</span></td>' +
+        '<td><span class="product-tag">' + (l.product || '—') + '</span></td>' +
+        '<td class="cost-val">' + (c > 0 ? fmtMoney(c) + '/mo' : '—') + '</td>' +
+        '<td class="cost-val">' + (monthly > 0 ? fmtMoney(monthly) + '/mo' : '—') + '</td>' +
+        '<td>' + (acv > 0 ? '<span class="acv-val">' + fmtMoney(acv) + '</span>' : '—') + '</td>' +
+        '<td><button class="btn-delete" onclick="deleteLead(' + leads.indexOf(l) + ')">✕</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function render() { renderTable(); updateKPIs(); }
+
+  function addLead() {
+    const name = document.getElementById('fName').value.trim();
+    if (!name) { document.getElementById('fName').focus(); return; }
+    const rooftops = document.getElementById('fRooftops').value.trim();
+    const region = document.getElementById('fRegion').value.trim();
+    const demoDate = document.getElementById('fDemoDate').value;
+    const icp = document.getElementById('fICP').value;
+    const product = document.getElementById('fProduct').value;
+    const costPerStore = parseFloat(document.getElementById('fCostPerStore').value) || 0;
+    leads.unshift({ name, rooftops, region, demoDate, icp, product, costPerStore });
+    save();
+    render();
+    ['fName','fRooftops','fRegion','fDemoDate','fCostPerStore'].forEach(function(id) { document.getElementById(id).value = ''; });
+    document.getElementById('fICP').value = '';
+    document.getElementById('fProduct').value = '';
+    document.getElementById('fCost').value = '';
+    document.getElementById('acvPreview').textContent = '—';
+  }
+
+  function deleteLead(idx) {
+    if (confirm('Remove this lead?')) { leads.splice(idx, 1); save(); render(); }
+  }
+
+  function filterTable(val) { filterText = val.toLowerCase(); renderTable(); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT' && document.activeElement.id !== 'fCostPerStore' && document.activeElement.id !== 'fRooftops') addLead();
+  });
+
+  render();
+</script>
+</body>
+</html>
